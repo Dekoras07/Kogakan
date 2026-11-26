@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1d2327">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="دیکۆڕاس">
+<title>کۆگاکانی دیکۆڕاس</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f2b705'/%3E%3Ctext x='32' y='46' font-size='38' font-family='Tahoma' font-weight='bold' text-anchor='middle' fill='%231d2327'%3E%D8%AF%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm, sturdy work tool for storekeepers, made for the phone first.
+   IDEA: the paper transfer slip passed between warehouses, stamped accepted or rejected.
+   PICTURE: the live inbox and the open slip are the picture; status stamps carry colour.
+   COLOUR and TYPE: white, charcoal ink, safety-yellow accent; Noto Sans Arabic in four sizes.
+   LAYOUT: slim header, scrolling tabs, one column on phones; list beside slip on wide screens. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f4f1,#15181b);--card:light-dark(#fff,#1e2226);--ink:light-dark(#1d2327,#eef0f1);
+--mut:light-dark(#5f676d,#a3abb1);--line:light-dark(#dfe1dc,#30363b);--acc:#f2b705;--accInk:#1d2327;
+--ok:light-dark(#1f7a4d,#5fd39a);--bad:light-dark(#b3261e,#ff8a80);--wait:light-dark(#8a6100,#f2c94c);--gray:light-dark(#6b7177,#9aa2a8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Noto Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+.top{position:sticky;top:0;z-index:6;background:var(--card);box-shadow:0 1px 0 var(--line)}
+header{background:#1d2327;color:#fff;height:52px;padding:0 max(3vw,12px);display:flex;align-items:center;gap:10px}
+.brand{display:flex;align-items:center;gap:8px;flex:1;font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden}
+.mark{flex:none;width:30px;height:30px;border-radius:7px;background:var(--acc);color:var(--accInk);display:grid;place-items:center;font-size:16px;font-weight:800}
+.acct{display:flex;align-items:center;gap:7px;max-width:55%;border:0;background:#2b3237;color:#fff;border-radius:999px;padding:3px 4px 3px 12px;min-height:40px;cursor:pointer}
+.acct img{width:30px;height:30px;border-radius:50%;flex:none;background:#444}
+.acct span{display:flex;flex-direction:column;line-height:1.25;text-align:start;overflow:hidden}
+.acct b,.acct small{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.acct small{color:#c9cfd3;font-weight:400}
+nav{display:flex;gap:2px;padding:0 max(3vw,8px);overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
+nav button{flex:none;border:0;background:none;padding:0 12px;height:44px;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;color:var(--mut);font-size:14px;font-weight:500}
+nav button.on{color:var(--ink);border-color:var(--acc);font-weight:700}
+.badge{background:var(--bad);color:#fff;border-radius:999px;font-size:13px;line-height:18px;padding:0 6px;margin-inline-start:5px;display:inline-block}
+main{max-width:1240px;margin:0 auto;padding:14px max(3vw,12px) 70px}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:18px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+h2{font-size:19px;margin:0 0 10px;line-height:1.3}
+.list{display:flex;flex-direction:column;gap:8px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;text-align:start;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;width:100%}
+.row.sel{outline:2px solid var(--acc);border-color:transparent}
+.row .no{font-weight:700;font-size:14px}.row .sub{grid-column:1/3;color:var(--mut);font-size:13px}
+.chip{font-size:13px;font-weight:700;padding:1px 9px;border-radius:999px;white-space:nowrap;border:1.5px solid currentColor}
+.s-pending{color:var(--wait)}.s-accepted{color:var(--ok)}.s-rejected{color:var(--bad)}.s-cancelled{color:var(--gray)}
+.filters{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:8px;margin-bottom:10px}
+label{display:block;font-size:13px;color:var(--mut);margin-bottom:3px}
+input,select,textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg);font-size:16px}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.fld{margin-bottom:12px}
+.f2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 12px}
+.it{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px;background:var(--bg)}
+.it .r2{display:grid;grid-template-columns:auto minmax(0,1fr) 44px;gap:8px;margin-top:8px;align-items:center}
+.it input,.it select{background:var(--card)}
+.qty{display:flex;align-items:center;gap:4px}
+.qty input{width:74px;text-align:center;padding:6px 4px}
+.qty button,.ib{flex:none;width:44px;height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:18px;font-weight:700;line-height:1}
+.btn{min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:700;font-size:15px}
+.btn.p{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
+.btn.ok{background:var(--ok);color:var(--card);border-color:var(--ok)}
+.btn.bad{background:none;color:var(--bad);border-color:var(--bad)}
+.btn.w{width:100%}
+.btn:disabled{opacity:.5}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.acts .btn{flex:1 1 auto}
+.slip{position:relative}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 14px;margin:10px 0 14px;padding:10px 12px;border:1px dashed var(--line);border-radius:10px;font-size:14px}
+.meta b{display:block;font-size:13px;color:var(--mut);font-weight:500}
+.stamp{position:absolute;top:12px;inset-inline-end:12px;transform:rotate(-8deg);font-weight:800;font-size:15px;padding:2px 10px;border:2.5px solid currentColor;border-radius:7px}
+.li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.li .nm{font-weight:700}.li .rq{color:var(--mut);font-size:13px}
+.diff{font-size:13px;color:var(--wait);font-weight:700}
+.log{font-size:13px;color:var(--mut);margin:14px 0 0;padding-inline-start:18px}
+.empty{color:var(--mut);text-align:center;padding:26px 10px}
+.note{font-size:13px;color:var(--mut)}
+.sw{position:relative}.sug{position:absolute;top:100%;inset-inline:0;z-index:5;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18);margin-top:2px;max-height:240px;overflow:auto}
+.sug button{display:flex;justify-content:space-between;gap:8px;width:100%;border:0;background:none;padding:10px 12px;min-height:44px;cursor:pointer;text-align:start}.sug button:hover,.sug button:focus{background:var(--bg)}.sug small{color:var(--mut)}
+.irow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.mrow .ctl{grid-column:1/3;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px}
+.gate{max-width:460px;margin:20px auto}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1d2327;color:#fff;padding:10px 18px;border-radius:10px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9;font-size:14px;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+.pop{position:absolute;top:56px;inset-inline-end:max(3vw,12px);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.2);z-index:7;font-size:14px;max-width:300px}
+.ltr{direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(min-width:700px){body{font-size:16px}h2{font-size:21px}}
+</style>
+<style>
+.login{max-width:420px;margin:40px auto;text-align:center}
+.login .mark{width:64px;height:64px;font-size:34px;border-radius:14px;margin:0 auto 14px}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;border-radius:10px;border:1px solid var(--line);background:#fff;color:#1d2327;font-weight:700;font-size:16px;cursor:pointer;margin-top:18px}
+.gbtn svg{width:22px;height:22px}
+#printArea{display:none}
+@media print{body>*:not(#printArea){display:none!important}#printArea{display:block!important}body{background:#fff}}
+#printArea{font-family:"Noto Sans Arabic",Tahoma,Arial,sans-serif;color:#111;font-size:13px}
+#printArea h1{margin:2px 0;font-size:19px}#printArea .ptop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:3px solid #111;padding-bottom:10px}
+#printArea .st{border:3px solid #111;padding:4px 12px;font-weight:800;transform:rotate(-6deg);white-space:nowrap}
+#printArea table{width:100%;border-collapse:collapse;margin-top:14px}#printArea th,#printArea td{border:1px solid #444;padding:6px;text-align:right}#printArea th{background:#eee}
+#printArea .m{display:grid;grid-template-columns:1fr 1fr;gap:8px 20px;margin-top:14px}#printArea .m b{display:block;font-size:11px;color:#555}
+#printArea .sg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;margin-top:50px;text-align:center}#printArea .sg div{border-top:1px solid #111;padding-top:6px}
+@page{size:A4;margin:12mm}
+</style>
+</head>
+<body>
+<div class="top">
+<header>
+  <div class="brand"><span class="mark">د</span><span>کۆگاکانی دیکۆڕاس</span></div>
+  <button class="acct" id="acct" type="button" hidden><img id="acImg" alt="" referrerpolicy="no-referrer"><span><b id="acName"></b><small id="acWh"></small></span></button>
+</header>
+<nav id="tabs" hidden></nav>
+<div class="pop" id="pop" hidden></div>
+</div>
+<main id="view"><p class="empty">بارکردن...</p></main>
+<div class="toast" id="toast"></div>
+<div id="printArea"></div>
+<script type="module">
+import {firebaseConfig} from './config.js';
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import {getFirestore,collection,doc,onSnapshot,addDoc,setDoc,updateDoc,deleteDoc,query,where,getDocs,limit} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const UNITS=['دانە','کارتۆن','لیتر','طن','کیلۆ'];
+const ST={pending:'چاوەڕوان',accepted:'قبوڵکرا',rejected:'ڕەتکرایەوە',cancelled:'هەڵوەشێنرایەوە'};
+const DEF=[{id:'w1',name:'کۆگای یەکەم',place:''},{id:'w2',name:'کۆگای دووەم',place:''},{id:'w3',name:'کۆگای سێیەم',place:''}];
+let fb=null,auth=null,uid=undefined,acc=null,owner=false,catalog=[],whs=DEF,reqs=[],reqMap={},staff={},myStaff=null,apps=[],myApp=null,
+    tab='new',selId=null,edits={},ready={staff:false},subs=[],configured=!!(firebaseConfig&&firebaseConfig.apiKey&&firebaseConfig.projectId);
+const newDraft=()=>({to:'',items:[{name:'',qty:1,unit:UNITS[0]}],note:''});
+let draft=newDraft();
+const norm=n=>String(n||'').trim().replace(/\s+/g,' ').toLowerCase();
+const p2=n=>String(n).padStart(2,'0');
+const fmt=t=>{if(!t)return'—';const d=new Date(t);return `${d.getFullYear()}/${p2(d.getMonth()+1)}/${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}`};
+const wh=id=>whs.find(w=>w.id===id)||{id,name:id||'—',place:''};
+const num=v=>{const n=parseFloat(String(v).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)));return isFinite(n)&&n>=0?Math.round(n*1000)/1000:0};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2800)};
+const errMsg=e=>e?.code==='permission-denied'?'ڕێگەت پێنەدراوە':'نەکرا، ئینتەرنێتەکەت بپشکنە و دووبارە هەوڵ بدەرەوە';
+const me=()=>myStaff?{wh:myStaff.wh,name:myStaff.name}:null;
+const D=p=>doc(fb,...p.split('/'));const C=p=>collection(fb,p);
+
+function header(){
+  const m=me();
+  if(acc){$('#acct').hidden=false;$('#acImg').src=acc.photo||'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="30" height="30"><rect width="30" height="30" fill="#2d7d9a"/></svg>');$('#acName').textContent=(m&&m.name)||acc.name||'ئەکاونت';$('#acWh').textContent=m?wh(m.wh).name:(owner?'بەڕێوەبەر':'چاوەڕێی پەسەندکردن')}
+  else $('#acct').hidden=true;
+  const T=m?[['new','داواکاری نوێ'],['in','هاتوو'],['out','نێردراو'],['items','بابەتەکان']]:owner?[['new','کۆگای من']]:[];
+  if(owner)T.push(['all','هەموو'],['staff','کارمەندان'],['set','ڕێکخستن']);
+  const nav=$('#tabs');nav.hidden=!T.length;
+  if(T.length&&!T.find(t=>t[0]===tab))tab=T[0][0];
+  const pend=m?reqs.filter(r=>r.to===m.wh&&r.status==='pending').length:0;
+  const newApps=apps.filter(a=>!staff[a.id]).length;
+  nav.innerHTML=T.map(([k,t])=>`<button data-t="${k}" type="button" class="${k===tab?'on':''}">${t}${k==='in'&&pend?`<span class="badge">${pend}</span>`:''}${k==='staff'&&newApps?`<span class="badge">${newApps}</span>`:''}</button>`).join('');
+}
+$('#tabs').onclick=e=>{const b=e.target.closest('button[data-t]');if(!b)return;tab=b.dataset.t;selId=null;edits={};render();b.scrollIntoView({inline:'nearest',block:'nearest'})};
+$('#acct').onclick=()=>{const p=$('#pop');if(!p.hidden){p.hidden=true;return}const m=me();
+  p.innerHTML=`<div><b>${esc(acc?.name||'')}</b></div><div class="ltr note">${esc(acc?.email||'')}</div>${m?`<div style="margin-top:6px">کۆگا: <b>${esc(wh(m.wh).name)}</b></div>`:''}<button class="btn w" id="out" type="button" style="margin-top:10px">چوونەدەرەوە</button>`;p.hidden=false};
+document.addEventListener('click',e=>{if(e.target.id==='out'){signOut(auth);$('#pop').hidden=true;return}if(!e.target.closest('#acct'))$('#pop').hidden=true});
+
+function render(){
+  header();const v=$('#view');
+  if(!configured){v.innerHTML=`<div class="card gate"><h2>ڕێکخستن تەواو نەکراوە</h2><p>فایلی <b class="ltr">config.js</b> هێشتا زانیاری Firebase ـی تێدا نییە. ڕێنمایی دامەزراندن بخوێنەوە.</p></div>`;return}
+  if(uid===null){v.innerHTML=`<div class="login"><div class="mark">د</div><h2>کۆگاکانی دیکۆڕاس</h2><p class="note">سیستەمی داواکاری نێوان کۆگاکان. بە ئەکاونتی Gmail ـەکەت بچۆ ژوورەوە.</p>
+    <button class="gbtn" id="gin" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>چوونەژوورەوە بە Google</button></div>`;
+    $('#gin').onclick=login;return}
+  if(uid===undefined||!ready.staff){v.innerHTML='<p class="empty">بارکردن...</p>';return}
+  if(!me()&&!(owner&&['all','staff','set'].includes(tab)))return renderGate(v);
+  ({new:renderNew,set:renderSet,items:renderItems,staff:renderStaff}[tab]||renderList)(v);
+}
+async function login(){
+  const pr=new GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});
+  try{await signInWithPopup(auth,pr)}catch(e){
+    if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment','auth/cancelled-popup-request'].includes(e.code))return signInWithRedirect(auth,pr);
+    if(e.code!=='auth/popup-closed-by-user')toast(e.code==='auth/unauthorized-domain'?'ئەم ماڵپەڕە لە Firebase ڕێگەپێدراو نییە (Authorized domains)':'چوونەژوورەوە سەرنەکەوت')}
+}
+
+/* ---------- gate: each Gmail account registers once; the manager approves ---------- */
+function renderGate(v){
+  const a=myApp;
+  v.innerHTML=`<form class="card gate" id="gf"><h2>${owner?'دیاریکردنی کۆگای خۆت':a?'داواکارییەکەت نێردرا':'تۆمارکردنی ئەکاونت'}</h2>
+  <p class="note">${owner?'تۆ بەڕێوەبەری سیستەمەکەیت. کۆگای خۆت دیاری بکە بۆ ئەوەی بتوانیت داواکاری بنێریت.':a?'چاوەڕێ بە تا بەڕێوەبەر ئەکاونتەکەت پەسەند دەکات. دوای پەسەندکردن ئەم لاپەڕەیە خۆی دەکرێتەوە.':'ناو و کۆگاکەت بنووسە و بینێرە بۆ بەڕێوەبەر بۆ پەسەندکردن.'}</p>
+  <div class="fld"><label>ئەکاونت</label><input value="${esc(acc?.email||'')}" disabled class="ltr" style="text-align:start"></div>
+  <div class="fld"><label for="gName">ناوی تەواو</label><input id="gName" required maxlength="60" value="${esc(a?.name||acc?.name||'')}" placeholder="بۆ نموونە: ئاراس محەمەد"></div>
+  <div class="fld"><label for="gWh">کۆگاکەت</label><select id="gWh">${whs.map(w=>`<option value="${esc(w.id)}"${a?.wh===w.id?' selected':''}>${esc(w.name)}</option>`).join('')}</select></div>
+  <button class="btn p w" type="submit">${owner?'پاشەکەوت':a?'نوێکردنەوەی داواکاری':'ناردن بۆ بەڕێوەبەر'}</button>
+  ${a&&!owner?`<p class="chip s-pending" style="display:inline-block;margin-top:12px">چاوەڕێی پەسەندکردن</p>`:''}</form>`;
+  $('#gf').onsubmit=async e=>{e.preventDefault();const name=$('#gName').value.trim(),w=$('#gWh').value;if(!name)return;
+    const b=e.target.querySelector('[type=submit]');b.disabled=true;
+    try{
+      if(owner){await setDoc(D('staff/'+uid),{name,wh:w,email:acc.email,at:Date.now()});toast('پاشەکەوتکرا ✓')}
+      else{await setDoc(D('applications/'+uid),{name,wh:w,email:acc.email,at:Date.now()});toast('نێردرا بۆ بەڕێوەبەر ✓')}
+    }catch(err){toast(errMsg(err))}b.disabled=false};
+}
+
+function renderStaff(v){
+  const pend=apps.filter(a=>!staff[a.id]),ids=Object.keys(staff);
+  const sel=(id,cur)=>`<select data-w="${esc(id)}" aria-label="کۆگا">${whs.map(w=>`<option value="${esc(w.id)}"${w.id===cur?' selected':''}>${esc(w.name)}</option>`).join('')}</select>`;
+  v.innerHTML=`<div class="card" style="max-width:760px"><h2>داواکاری بەشداربوون <span class="note">(${pend.length})</span></h2>
+  ${pend.length?pend.map(a=>`<div class="mrow"><div><b>${esc(a.name)}</b><div class="note ltr">${esc(a.email)}</div></div><span class="note ltr">${fmt(a.at)}</span>
+   <div class="ctl">${sel(a.id,a.wh)}<button class="btn ok" data-ok="${esc(a.id)}" type="button">پەسەند</button><button class="btn bad" data-no="${esc(a.id)}" type="button">ڕەت</button></div></div>`).join(''):'<p class="note">هیچ داواکارییەکی نوێ نییە.</p>'}
+  <h2 style="margin-top:22px">کارمەندە پەسەندکراوەکان <span class="note">(${ids.length})</span></h2>
+  ${ids.length?ids.map(id=>{const m=staff[id];return `<div class="mrow"><div><b>${esc(m.name)}</b>${id===uid?' <span class="note">(تۆ)</span>':''}<div class="note ltr">${esc(m.email||'')}</div></div><span></span>
+   <div class="ctl">${sel(id,m.wh)}<button class="btn" data-mv="${esc(id)}" type="button">گۆڕین</button>${id===uid?'<span></span>':`<button class="btn bad" data-rm="${esc(id)}" type="button">لابردن</button>`}</div></div>`}).join(''):'<p class="note">هێشتا کەس پەسەند نەکراوە.</p>'}
+  <p class="note" style="margin-top:14px">تەنها ئەو ئەکاونتانەی لێرە پەسەند دەکرێن دەتوانن داواکاری ببینن و بنێرن، و هەر یەکێک تەنها داواکارییەکانی کۆگای خۆی دەبینێت.</p></div>`;
+  v.onclick=async e=>{const t=e.target.closest('button');if(!t)return;const id=t.dataset.ok||t.dataset.mv||t.dataset.rm||t.dataset.no;if(!id)return;
+    const w=v.querySelector(`select[data-w="${CSS.escape(id)}"]`)?.value;
+    if((t.dataset.no||t.dataset.rm)&&t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='دڵنیایت؟';return}
+    t.disabled=true;
+    try{
+      if(t.dataset.no){await deleteDoc(D('applications/'+id));toast('ڕەتکرایەوە')}
+      else if(t.dataset.rm){await deleteDoc(D('staff/'+id));toast('لابرا')}
+      else if(t.dataset.ok){const a=apps.find(x=>x.id===id);await setDoc(D('staff/'+id),{name:a.name,wh:w,email:a.email,at:Date.now()});toast('پەسەندکرا ✓')}
+      else{await updateDoc(D('staff/'+id),{wh:w});toast('گۆڕدرا ✓')}
+    }catch(err){toast(errMsg(err));t.disabled=false}};
+}
+
+/* ---------- new request ---------- */
+function renderNew(v){
+  const m=me();const others=whs.filter(w=>w.id!==m.wh);
+  if(!others.find(w=>w.id===draft.to))draft.to=others[0]?.id||'';
+  v.innerHTML=`<form class="card" id="nf" style="max-width:760px"><h2>داواکاری نوێ</h2>
+  <div class="f2"><div class="fld"><label>لە کۆگای</label><input value="${esc(wh(m.wh).name)}" disabled></div>
+  <div class="fld"><label for="nTo">داوا لە کۆگای</label><select id="nTo">${others.map(w=>`<option value="${esc(w.id)}"${w.id===draft.to?' selected':''}>${esc(w.name)}</option>`).join('')}</select></div></div>
+  <label>بابەتەکان</label>
+  ${draft.items.map((it,i)=>`<div class="it"><div class="sw"><input data-i="${i}" data-k="name" value="${esc(it.name)}" placeholder="ناوی بابەت بنووسە یان بگەڕێ..." aria-label="ناوی بابەت" autocomplete="off"><div class="sug" hidden></div></div>
+   <div class="r2"><div class="qty"><button type="button" data-step="-1" data-i="${i}" aria-label="کەمکردن">−</button><input inputmode="decimal" data-i="${i}" data-k="qty" value="${esc(it.qty)}" aria-label="ڕێژە"><button type="button" data-step="1" data-i="${i}" aria-label="زیادکردن">+</button></div>
+   <select data-i="${i}" data-k="unit" aria-label="یەکە">${(UNITS.includes(it.unit)?UNITS:[...UNITS,it.unit]).map(u=>`<option${u===it.unit?' selected':''}>${esc(u)}</option>`).join('')}</select>
+   <button type="button" class="ib" data-del="${i}" aria-label="سڕینەوەی بابەت">×</button></div></div>`).join('')}
+  <button type="button" class="btn w" id="addRow">+ بابەتێکی تر</button>
+  <div class="fld" style="margin-top:12px"><label for="nNote">تێبینی (ئارەزوومەندانە)</label><textarea id="nNote" rows="2" maxlength="500">${esc(draft.note)}</textarea></div>
+  <button class="btn p w" type="submit">ناردنی داواکاری</button></form>`;
+  const f=$('#nf');
+  const sugFor=t=>{const box=t.nextElementSibling,s=norm(t.value);
+    const L=catalog.filter(c=>!s||norm(c.name).includes(s)).slice(0,8);
+    if(!L.length||(L.length===1&&norm(L[0].name)===s)){box.hidden=true;return}
+    box.innerHTML=L.map(c=>`<button type="button" data-pick="${esc(c.name)}" data-u="${esc(c.unit)}" data-for="${t.dataset.i}"><span>${esc(c.name)}</span><small>${esc(c.unit)}</small></button>`).join('');box.hidden=false};
+  f.oninput=e=>{const t=e.target;if(t.id==='nTo')draft.to=t.value;else if(t.id==='nNote')draft.note=t.value;else if(t.dataset.k){draft.items[+t.dataset.i][t.dataset.k]=t.value;if(t.dataset.k==='name')sugFor(t)}};
+  f.onchange=e=>{const t=e.target;if(t.dataset.k)draft.items[+t.dataset.i][t.dataset.k]=t.value;else if(t.id==='nTo')draft.to=t.value};
+  f.addEventListener('pointerdown',e=>{if(e.target.closest('.sug'))e.preventDefault()});
+  f.addEventListener('focusin',e=>{if(e.target.dataset.k==='name')sugFor(e.target)});
+  f.addEventListener('focusout',e=>{if(e.target.dataset.k==='name'){const b=e.target.nextElementSibling;setTimeout(()=>{if(!b.contains(document.activeElement))b.hidden=true},200)}});
+  f.onclick=e=>{const s=e.target.closest('[data-step]'),d=e.target.closest('[data-del]'),pk=e.target.closest('[data-pick]');
+    if(pk){const it=draft.items[+pk.dataset.for];it.name=pk.dataset.pick;if(pk.dataset.u)it.unit=pk.dataset.u;renderNew(v);return}
+    if(s){const it=draft.items[+s.dataset.i];it.qty=Math.max(0,num(it.qty)+ +s.dataset.step);renderNew(v)}
+    if(d){draft.items.splice(+d.dataset.del,1);if(!draft.items.length)draft.items.push({name:'',qty:1,unit:UNITS[0]});renderNew(v)}
+    if(e.target.id==='addRow'){draft.items.push({name:'',qty:1,unit:UNITS[0]});renderNew(v);const ins=v.querySelectorAll('input[data-k=name]');ins[ins.length-1].focus()}};
+  f.onsubmit=async e=>{e.preventDefault();
+    const items=draft.items.map(x=>({name:String(x.name).trim().replace(/\s+/g,' '),qty:num(x.qty),unit:String(x.unit||UNITS[0])})).filter(x=>x.name&&x.qty>0);
+    if(!items.length)return toast('لانیکەم یەک بابەت بە ڕێژەوە بنووسە');
+    if(!draft.to)return toast('کۆگای مەبەست دیاری بکە');
+    const now=Date.now(),d=new Date(now);
+    const no=`${String(d.getFullYear()).slice(2)}${p2(d.getMonth()+1)}${p2(d.getDate())}-${Math.floor(1000+Math.random()*9000)}`;
+    const data={no,from:m.wh,to:draft.to,requester:m.name,requesterUid:uid,requesterEmail:acc.email||'',items:items.map(x=>({...x,approved:x.qty})),note:draft.note.trim(),status:'pending',createdAt:now,updatedAt:now,
+      log:[{at:now,by:m.name,wh:m.wh,act:'ناردنی داواکاری'}]};
+    const b=f.querySelector('[type=submit]');b.disabled=true;
+    try{const ref=await addDoc(C('requests'),data);saveItems(items);draft=newDraft();toast('داواکارییەکە نێردرا ✓');tab='out';selId=ref.id;render();window.scrollTo(0,0)}
+    catch(err){b.disabled=false;toast(errMsg(err))}};
+}
+
+/* ---------- lists ---------- */
+let q='',fs='';
+function renderList(v){
+  const m=me();
+  let L=reqs.filter(r=>tab==='in'?r.to===m?.wh:tab==='out'?r.from===m?.wh:owner);
+  if(fs)L=L.filter(r=>r.status===fs);
+  if(q){const s=norm(q);L=L.filter(r=>norm([r.no,r.requester,wh(r.from).name,wh(r.to).name,...(r.items||[]).map(x=>x.name)].join(' ')).includes(s))}
+  const title={in:'داواکارییە هاتووەکان',out:'داواکارییە نێردراوەکان',all:'هەموو داواکارییەکان'}[tab];
+  const sel=reqs.find(r=>r.id===selId);
+  v.innerHTML=`<div class="grid"><section${sel&&innerWidth<860?' hidden':''}><h2>${title}</h2>
+  <div class="filters"><input id="fq" type="search" placeholder="گەڕان..." value="${esc(q)}" aria-label="گەڕان">
+  <select id="fs" aria-label="دۆخ"><option value="">هەموو دۆخەکان</option>${Object.entries(ST).map(([k,t])=>`<option value="${k}"${k===fs?' selected':''}>${t}</option>`).join('')}</select></div>
+  <div class="list" id="lst">${L.length?L.map(r=>`<button type="button" class="row${r.id===selId?' sel':''}" data-id="${esc(r.id)}">
+   <span class="no">${esc(wh(r.from).name)} ← ${esc(wh(r.to).name)}</span><span class="chip s-${esc(r.status)}">${ST[r.status]||esc(r.status)}</span>
+   <span class="sub"><span class="ltr">#${esc(r.no)}</span> · ${esc(r.requester)} · ${(r.items||[]).length} بابەت · <span class="ltr">${fmt(r.createdAt)}</span></span></button>`).join(''):'<p class="empty">هیچ داواکارییەک نییە.</p>'}</div></section>
+  <section id="det">${sel?'':(innerWidth<860?'':'<div class="card"><p class="empty">داواکارییەک هەڵبژێرە بۆ بینین، دەستکاری، قبوڵ یان ڕەتکردنەوە و پرینت.</p></div>')}</section></div>`;
+  $('#fq').oninput=e=>{q=e.target.value;const p=e.target.selectionStart;renderList(v);const n=$('#fq');n.focus();n.setSelectionRange(p,p)};
+  $('#fs').onchange=e=>{fs=e.target.value;renderList(v)};
+  $('#lst').onclick=e=>{const b=e.target.closest('[data-id]');if(!b)return;selId=b.dataset.id;edits={};renderList(v);window.scrollTo(0,0)};
+  if(sel)renderDetail($('#det'),sel,v);
+}
+
+function renderDetail(el,r,v){
+  const m=me(),pend=r.status==='pending',isTo=m&&r.to===m.wh,isFrom=m&&r.from===m.wh;
+  const canEdit=pend&&isTo,canCancel=pend&&isFrom&&!isTo;
+  const items=(r.items||[]).map((x,i)=>({...x,approved:edits[i]!==undefined?edits[i]:(x.approved??x.qty)}));
+  const rej=r.status==='rejected';
+  el.innerHTML=`${innerWidth<860?'<button class="btn" id="back" type="button" style="margin-bottom:10px">→ گەڕانەوە بۆ لیست</button>':''}
+  <div class="card slip"><span class="stamp s-${esc(r.status)}">${ST[r.status]||''}</span>
+  <h2>داواکاری <span class="ltr">#${esc(r.no)}</span></h2>
+  <div class="meta">
+   <div><b>لە کۆگای</b>${esc(wh(r.from).name)}${wh(r.from).place?`<div class="note">${esc(wh(r.from).place)}</div>`:''}</div>
+   <div><b>بۆ کۆگای</b>${esc(wh(r.to).name)}${wh(r.to).place?`<div class="note">${esc(wh(r.to).place)}</div>`:''}</div>
+   <div><b>کارمەندی داواکار</b>${esc(r.requester)}</div>
+   <div><b>کاتی داواکاری</b><span class="ltr">${fmt(r.createdAt)}</span></div>
+   ${r.respondedBy?`<div><b>وەڵامدەرەوە</b>${esc(r.respondedBy)}</div><div><b>کاتی وەڵام</b><span class="ltr">${fmt(r.respondedAt)}</span></div>`:''}
+  </div>
+  <div>${items.map((x,i)=>`<div class="li"><div><div class="nm">${i+1}. ${esc(x.name)}</div><div class="rq">داواکراو: ${esc(x.qty)} ${esc(x.unit)}</div></div>
+   <div style="text-align:end">${canEdit?`<div class="qty"><button type="button" data-st="-1" data-i="${i}" aria-label="کەمکردن">−</button><input inputmode="decimal" data-ai="${i}" value="${esc(x.approved)}" aria-label="ڕێژەی پەسەندکراو"><button type="button" data-st="1" data-i="${i}" aria-label="زیادکردن">+</button></div>`
+     :`<b>${rej?0:esc(x.approved)}</b> <span class="note">${esc(x.unit)}</span>`}
+   ${!rej&&x.approved!=x.qty?`<div class="diff">${x.approved>x.qty?'زیادکرا':'کەمکرا'}</div>`:''}</div></div>`).join('')}</div>
+  ${canEdit?'<p class="note">ژمارەی لای چەپ ڕێژەی پەسەندکراوە؛ دەتوانیت زیاد یان کەمی بکەیت.</p>':''}
+  ${r.note?`<p><b>تێبینی داواکار:</b> ${esc(r.note)}</p>`:''}
+  ${r.reply?`<p><b>تێبینی وەڵام:</b> ${esc(r.reply)}</p>`:''}
+  ${canEdit?`<div class="fld" style="margin-top:12px"><label for="rep">تێبینی وەڵام (ئارەزوومەندانە)</label><input id="rep" maxlength="300"></div>`:''}
+  <div class="acts">
+   ${canEdit?`<button class="btn ok" id="acc" type="button">قبوڵکردن</button><button class="btn bad" id="rej" type="button">ڕەتکردنەوە</button>`:''}
+   ${canCancel?`<button class="btn bad" id="cnl" type="button">هەڵوەشاندنەوە</button>`:''}
+   <button class="btn p" id="prt" type="button">پرینت</button>
+  </div>
+  ${pend&&isFrom?'<p class="note">چاوەڕێی وەڵامی کۆگای دابینکەرە.</p>':''}
+  <ol class="log">${(r.log||[]).map(l=>`<li>${esc(l.act)} — ${esc(l.by)} <span class="ltr">${fmt(l.at)}</span></li>`).join('')}</ol></div>`;
+  el.oninput=e=>{const t=e.target;if(t.dataset.ai!==undefined)edits[t.dataset.ai]=num(t.value)};
+  el.onclick=async e=>{const s=e.target.closest('[data-st]');
+    if(s){const i=+s.dataset.i;edits[i]=Math.max(0,num(items[i].approved)+ +s.dataset.st);const rep=$('#rep')?.value;renderDetail(el,r,v);if(rep&&$('#rep'))$('#rep').value=rep;return}
+    const id=e.target.id;
+    if(id==='back'){selId=null;edits={};renderList(v);return}
+    if(id==='prt')return printSlip(r,items);
+    if(id==='acc')return save(r,'accepted','قبوڵکردن');
+    if(id==='rej'){if(e.target.dataset.sure!=='1'){e.target.dataset.sure='1';e.target.textContent='دڵنیایت؟ دووبارە کلیک بکە';return}return save(r,'rejected','ڕەتکردنەوە')}
+    if(id==='cnl'){if(e.target.dataset.sure!=='1'){e.target.dataset.sure='1';e.target.textContent='دڵنیایت؟';return}return save(r,'cancelled','هەڵوەشاندنەوە')}};
+}
+
+let busy=false;
+async function save(r,status,act){
+  if(busy)return;busy=true;const m=me(),now=Date.now();
+  const items=(r.items||[]).map((x,i)=>({...x,approved:edits[i]!==undefined?edits[i]:(x.approved??x.qty)}));
+  const ch=items.filter((x,i)=>x.approved!==(r.items[i].approved??r.items[i].qty)).map(x=>`${x.name}: ${x.approved}`);
+  const log=[...(r.log||[])];
+  if(ch.length&&status!=='cancelled')log.push({at:now,by:m.name,wh:m.wh,act:'گۆڕینی ڕێژە ('+ch.join('، ')+')'});
+  log.push({at:now,by:m.name,wh:m.wh,act});
+  const upd={log:log.slice(-60),updatedAt:now,status};
+  if(status!=='cancelled'){upd.items=items;upd.respondedBy=m.name;upd.respondedUid=uid;upd.respondedAt=now;upd.reply=($('#rep')?.value||'').trim()}
+  try{await updateDoc(D('requests/'+r.id),upd);edits={};document.activeElement?.blur?.();render();toast(`${ST[status]} ✓`)}
+  catch(err){toast(errMsg(err))}
+  busy=false;
+}
+
+function printSlip(r,items){
+  const rej=r.status==='rejected',m=me();
+  $('#printArea').innerHTML=`<div class="ptop"><div><div style="font-weight:800;font-size:15px">کۆگاکانی دیکۆڕاس</div><h1>پسوولەی داواکاری گواستنەوەی کاڵا</h1><div>ژمارە: <b class="ltr">#${esc(r.no)}</b></div></div><div class="st">${ST[r.status]||''}</div></div>
+<div class="m"><div><b>لە کۆگای (داواکار)</b>${esc(wh(r.from).name)}${wh(r.from).place?' — '+esc(wh(r.from).place):''}</div><div><b>بۆ کۆگای (دابینکەر)</b>${esc(wh(r.to).name)}${wh(r.to).place?' — '+esc(wh(r.to).place):''}</div>
+<div><b>کارمەندی داواکار</b>${esc(r.requester)}${r.requesterEmail?' — <span class="ltr">'+esc(r.requesterEmail)+'</span>':''}</div><div><b>کات و ڕێکەوتی داواکاری</b><span class="ltr">${fmt(r.createdAt)}</span></div>
+${r.respondedBy?`<div><b>وەڵامدەرەوە</b>${esc(r.respondedBy)}</div><div><b>کاتی وەڵام</b><span class="ltr">${fmt(r.respondedAt)}</span></div>`:''}
+<div><b>کاتی پرینت</b><span class="ltr">${fmt(Date.now())}</span></div><div><b>پرینتکراو لەلایەن</b>${esc(m?m.name+' ('+wh(m.wh).name+')':'بەڕێوەبەر')}</div></div>
+<table><thead><tr><th>#</th><th>بابەت</th><th>یەکە</th><th>ڕێژەی داواکراو</th><th>ڕێژەی پەسەندکراو</th></tr></thead><tbody>
+${items.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.name)}</td><td>${esc(x.unit)}</td><td>${esc(x.qty)}</td><td>${rej?0:esc(x.approved)}</td></tr>`).join('')}</tbody></table>
+${r.note?`<p><b>تێبینی داواکار:</b> ${esc(r.note)}</p>`:''}${r.reply?`<p><b>تێبینی وەڵام:</b> ${esc(r.reply)}</p>`:''}
+<div class="sg"><div>واژووی داواکار</div><div>واژووی دابینکەر</div><div>واژووی وەرگر</div></div>
+<p style="margin-top:24px;font-size:11px;color:#555">کۆگاکانی دیکۆڕاس — سیستەمی داواکاری نێوان کۆگاکان</p>`;
+  setTimeout(()=>window.print(),100);
+}
+
+/* ---------- item catalog ---------- */
+async function saveItems(items){for(const x of items){if(catalog.some(c=>norm(c.name)===norm(x.name)))continue;
+  const it={name:x.name,unit:x.unit,createdAt:Date.now(),by:uid};catalog=[...catalog,{id:'_',...it}];
+  try{await addDoc(C('items'),it)}catch(e){}}}
+let iq='';
+function renderItems(v){
+  const s=norm(iq),L=catalog.filter(c=>!s||norm(c.name).includes(s)).sort((a,b)=>a.name.localeCompare(b.name,'ckb'));
+  v.innerHTML=`<div class="card" style="max-width:760px"><h2>بابەتەکان <span class="note">(${catalog.length})</span></h2>
+  <p class="note">هەر بابەتێک جارێک بنووسرێت پاشەکەوت دەبێت و لە داواکاریدا دەیگەڕێیت.</p>
+  <form id="af"><div class="fld"><label for="an">بابەتی نوێ</label><input id="an" maxlength="80" required placeholder="ناوی بابەت"></div>
+  <div class="f2" style="grid-template-columns:minmax(0,1fr) auto;gap:8px"><select id="au" aria-label="یەکە">${UNITS.map(u=>`<option>${u}</option>`).join('')}</select><button class="btn p" type="submit">زیادکردن</button></div></form>
+  <div class="fld" style="margin-top:14px"><input id="iq" type="search" placeholder="گەڕان لە بابەتەکان..." value="${esc(iq)}" aria-label="گەڕان لە بابەتەکان"></div>
+  <div id="il">${L.length?L.map(c=>`<div class="irow"><span>${esc(c.name)} <span class="note">· ${esc(c.unit)}</span></span>${owner?`<button class="ib" type="button" data-rm="${esc(c.id)}" aria-label="سڕینەوە">×</button>`:''}</div>`).join(''):'<p class="empty">هیچ بابەتێک نەدۆزرایەوە.</p>'}</div></div>`;
+  $('#iq').oninput=e=>{iq=e.target.value;renderItems(v);const n=$('#iq');n.focus();n.setSelectionRange(iq.length,iq.length)};
+  $('#af').onsubmit=async e=>{e.preventDefault();const n=$('#an').value.trim().replace(/\s+/g,' ');if(!n)return;
+    if(catalog.some(c=>norm(c.name)===norm(n)))return toast('ئەم بابەتە پێشتر هەیە');
+    await saveItems([{name:n,unit:$('#au').value}]);toast('زیادکرا ✓');renderItems(v);$('#an').focus()};
+  $('#il').onclick=async e=>{const b=e.target.closest('[data-rm]');if(!b||b.dataset.rm==='_')return;
+    if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='؟';b.style.color='var(--bad)';toast('بۆ سڕینەوە دووبارە کلیک بکە');return}
+    try{await deleteDoc(D('items/'+b.dataset.rm));toast('سڕایەوە')}catch(err){toast(errMsg(err))}};
+}
+
+function renderSet(v){
+  v.innerHTML=`<form class="card" id="sf" style="max-width:760px"><h2>ناو و شوێنی کۆگاکان</h2><p class="note">ئەمانە لەسەر داواکاری و پرینتەکان دەردەکەون.</p>
+  ${whs.map((w,i)=>`<div class="f2" style="margin-top:8px"><div class="fld"><label for="wn${i}">ناوی کۆگای ${i+1}</label><input id="wn${i}" value="${esc(w.name)}" maxlength="60" required></div><div class="fld"><label for="wp${i}">شوێن / ناونیشان</label><input id="wp${i}" value="${esc(w.place)}" maxlength="120"></div></div>`).join('')}
+  <button class="btn p w" type="submit">پاشەکەوت</button></form>`;
+  $('#sf').onsubmit=async e=>{e.preventDefault();const list=whs.map((w,i)=>({id:w.id,name:$('#wn'+i).value.trim()||w.name,place:$('#wp'+i).value.trim()}));
+    try{await setDoc(D('settings/warehouses'),{list});toast('پاشەکەوتکرا ✓')}catch(err){toast(errMsg(err))}};
+}
+
+/* ---------- live data ---------- */
+const typing=()=>{const a=document.activeElement;return (!!a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&!['fq','iq'].includes(a.id))||Object.keys(edits).length>0};
+const soft=()=>{if(!typing())render();else header()};
+const quiet=()=>{};
+function stopAll(){subs.forEach(u=>u());subs=[];reqMap={};reqs=[];catalog=[];staff={};apps=[];myStaff=null;myApp=null}
+function setReqs(key,snap){reqMap[key]=snap.docs.map(d=>({id:d.id,...d.data()}));const all={};for(const k in reqMap)for(const r of reqMap[k])all[r.id]=r;reqs=Object.values(all).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));soft()}
+let reqSubWh=null;
+function subRequests(){
+  const w=myStaff?.wh||null;const key=owner?'*':w;if(key===reqSubWh)return;reqSubWh=key;
+  subs.filter(u=>u.req).forEach(u=>u());subs=subs.filter(u=>!u.req);reqMap={};reqs=[];
+  const add=(k,qq)=>{const u=onSnapshot(qq,s=>setReqs(k,s),e=>{console.warn(e);toast(errMsg(e))});u.req=true;subs.push(u)};
+  if(owner)add('all',C('requests'));
+  else if(w){add('to',query(C('requests'),where('to','==',w)));add('from',query(C('requests'),where('from','==',w)))}
+}
+function startData(){
+  subs.push(onSnapshot(D('settings/warehouses'),s=>{const l=s.exists()&&s.data().list;if(Array.isArray(l)&&l.length===3)whs=l.map((w,i)=>({id:String(w.id||DEF[i].id),name:String(w.name||DEF[i].name),place:String(w.place||'')}));soft()},quiet));
+  subs.push(onSnapshot(D('applications/'+uid),s=>{myApp=s.exists()?{id:uid,...s.data()}:null;soft()},quiet));
+  let itemsOn=false;
+  const onStaff=()=>{subRequests();if(!itemsOn&&(myStaff||owner)){itemsOn=true;subs.push(onSnapshot(C('items'),s=>{catalog=s.docs.map(d=>({id:d.id,name:String(d.data().name||''),unit:String(d.data().unit||UNITS[0])})).filter(c=>c.name);if(tab==='items')soft()},quiet))}};
+  if(owner){
+    subs.push(onSnapshot(C('staff'),s=>{staff={};s.docs.forEach(d=>staff[d.id]={name:String(d.data().name||''),wh:String(d.data().wh||''),email:String(d.data().email||'')});myStaff=staff[uid]||null;ready.staff=true;onStaff();soft()},e=>{ready.staff=true;toast(errMsg(e));render()}));
+    subs.push(onSnapshot(C('applications'),s=>{apps=s.docs.map(d=>({id:d.id,name:String(d.data().name||''),wh:String(d.data().wh||''),email:String(d.data().email||''),at:d.data().at}));soft()},quiet));
+  }else{
+    subs.push(onSnapshot(D('staff/'+uid),s=>{myStaff=s.exists()?{name:String(s.data().name||''),wh:String(s.data().wh||'')}:null;ready.staff=true;onStaff();soft()},e=>{ready.staff=true;render()}));
+  }
+}
+
+if(configured){
+  const app=initializeApp(firebaseConfig);auth=getAuth(app);fb=getFirestore(app);
+  getRedirectResult(auth).catch(e=>toast('چوونەژوورەوە سەرنەکەوت'));
+  let authSeq=0;
+  onAuthStateChanged(auth,async u=>{const seq=++authSeq;
+    stopAll();ready.staff=false;reqSubWh=null;tab='new';selId=null;
+    if(!u){uid=null;acc=null;owner=false;render();return}
+    uid=u.uid;acc={name:u.displayName||'',email:u.email||'',photo:u.photoURL||''};
+    render();
+    // the manager is whoever the Firestore rules let read the whole staff list
+    try{await getDocs(query(C('staff'),limit(1)));owner=true}catch(e){owner=false;if(e?.code!=='permission-denied')console.warn(e)}
+    if(seq!==authSeq)return;render();startData();
+  });
+  addEventListener('resize',()=>{if(!typing())render()});
+}else render();
+</script>
+</body>
+</html>
